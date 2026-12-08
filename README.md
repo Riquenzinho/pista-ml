@@ -2,7 +2,7 @@
 
 Laboratório de neuroevolução no navegador: carros com redes neurais **aprendem a pilotar sozinhos** em **Interlagos**, **Daytona** e **Le Mans**, sem receber nenhum exemplo de como dirigir.
 
-**▶ Demo ao vivo:** `https://SEU-USUARIO.github.io/pista-ml/`
+**▶ Demo ao vivo:** https://riquenzinho.github.io/pista-ml/
 
 <!-- Grave um GIF da simulação e coloque aqui: ![demo](demo.gif) -->
 
