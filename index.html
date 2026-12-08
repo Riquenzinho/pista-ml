@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pista ML · Carros que aprendem a pilotar sozinhos</title>
+  <meta name="description" content="Laboratório de neuroevolução: carros com redes neurais aprendem a pilotar em Interlagos, Daytona e Le Mans, sem nenhum exemplo." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff8a1f'/><path d='M8 22 Q8 10 16 10 Q24 10 24 16 Q24 22 16 22' stroke='%23111' stroke-width='3.5' fill='none' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===== Barra superior ===== -->
+  <nav class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 22 Q8 10 16 10 Q24 10 24 16 Q24 22 16 22"/></svg>
+      <div>
+        <strong>Pista ML</strong>
+        <span>Laboratório de neuroevolução</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="https://github.com/SEU-USUARIO/pista-ml" target="_blank" rel="noopener" class="btn-ghost">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+
+  <!-- ===== Seleção de circuito ===== -->
+  <section class="tracks-bar">
+    <div class="section-head">
+      <h2>Escolha o circuito</h2>
+      <p>Troque de pista a qualquer momento. Os cérebros treinados são mantidos, para você testar se eles <em>generalizam</em>.</p>
+    </div>
+    <div id="track-cards" class="track-cards"></div>
+  </section>
+
+  <!-- ===== Aplicação ===== -->
+  <main class="app">
+    <div class="stage-col">
+      <div class="stage">
+        <canvas id="track"></canvas>
+        <div class="hud hud-tl">
+          <span class="hud-track" id="hud-track">–</span>
+          <span class="hud-sub" id="hud-sub">–</span>
+        </div>
+        <div class="hud hud-tr">
+          <span class="live"><i></i><b id="hud-state">AO VIVO</b></span>
+          <span class="hud-sub">Geração <b id="hud-gen">1</b></span>
+        </div>
+        <div class="progress"><div id="gen-progress"></div></div>
+        <div id="toast" role="status"></div>
+      </div>
+
+      <div class="controls">
+        <div class="group">
+          <button id="btn-pause" class="icon-btn primary" title="Pausar / continuar (Espaço)">
+            <svg viewBox="0 0 24 24" id="ico-pause"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" id="ico-play" hidden><path d="M7 5v14l12-7z"/></svg>
+          </button>
+          <button id="btn-skip" class="icon-btn" title="Pular para a próxima geração (N)">
+            <svg viewBox="0 0 24 24"><path d="M5 5v14l9-7zM15 5h3v14h-3z"/></svg>
+          </button>
+          <button id="btn-reset" class="icon-btn" title="Recomeçar do zero (R)">
+            <svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+          </button>
+        </div>
+
+        <div class="group">
+          <span class="group-label">Velocidade</span>
+          <div class="segmented" id="speed-seg">
+            <button data-speed="1" class="active">1×</button>
+            <button data-speed="3">3×</button>
+            <button data-speed="10">10×</button>
+            <button data-speed="30">30×</button>
+          </div>
+        </div>
+
+        <div class="group toggles">
+          <label class="switch"><input type="checkbox" id="chk-sensors" checked /><span></span>Sensores</label>
+          <label class="switch"><input type="checkbox" id="chk-labels" checked /><span></span>Nomes das curvas</label>
+          <label class="switch"><input type="checkbox" id="chk-leader" /><span></span>Só o líder</label>
+        </div>
+      </div>
+      <p class="shortcuts">Atalhos: <kbd>Espaço</kbd> pausar · <kbd>N</kbd> próxima geração · <kbd>1</kbd>–<kbd>4</kbd> velocidade · <kbd>S</kbd> sensores · <kbd>R</kbd> recomeçar</p>
+    </div>
+
+    <aside class="side-col">
+      <div class="kpis">
+        <div class="kpi"><span>Geração</span><b id="k-gen">1</b></div>
+        <div class="kpi"><span>Vivos</span><b id="k-alive">–</b></div>
+        <div class="kpi"><span>Recorde (fitness)</span><b id="k-record">–</b></div>
+        <div class="kpi"><span>Melhor volta</span><b id="k-lap">–</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Classificação ao vivo</h3><span class="muted" id="lb-note">top 5</span></div>
+        <table class="leaderboard">
+          <thead><tr><th>#</th><th>Carro</th><th>Volta</th><th>Progresso</th><th>Vel.</th></tr></thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Cérebro do líder</h3><span class="legend"><i class="pos"></i>peso + <i class="neg"></i>peso −</span></div>
+        <canvas id="net"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Evolução</h3><span class="legend"><i class="best"></i>melhor <i class="avg"></i>média</span></div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Cérebro salvo</h3></div>
+        <div class="btn-row">
+          <button id="btn-save" class="btn">Salvar</button>
+          <button id="btn-load" class="btn">Carregar</button>
+          <button id="btn-download" class="btn">Baixar .json</button>
+          <button id="btn-import" class="btn">Importar</button>
+          <input type="file" id="file-import" accept="application/json" hidden />
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===== Explicação ===== -->
+  <section id="como-funciona" class="explain">
+    <div class="section-head">
+      <h2>Como os carros aprendem sozinhos</h2>
+      <p>Nenhum carro recebeu exemplos de como pilotar. Eles evoluem, geração após geração, como na seleção natural.</p>
+    </div>
+    <div class="steps">
+      <article>
+        <span class="step-n">01</span>
+        <h4>Sensores</h4>
+        <p>Cada carro lança 7 raios e mede a distância até o muro mais próximo. É tudo o que ele "enxerga".</p>
+      </article>
+      <article>
+        <span class="step-n">02</span>
+        <h4>Rede neural</h4>
+        <p>As 7 distâncias + a velocidade entram numa rede <code>8 → 8 → 2</code>. As saídas são o <b>volante</b> e o <b>acelerador</b>.</p>
+      </article>
+      <article>
+        <span class="step-n">03</span>
+        <h4>Fitness</h4>
+        <p>Cada checkpoint cruzado na ordem vale 1 ponto, com um bônus para quem é rápido. Bater no muro ou ficar parado elimina o carro.</p>
+      </article>
+      <article>
+        <span class="step-n">04</span>
+        <h4>Evolução</h4>
+        <p>Os 3 melhores passam direto. Os outros nascem do cruzamento de bons pilotos, com pequenas mutações nos pesos da rede.</p>
+      </article>
+    </div>
+    <p class="disclaimer">Os circuitos reais são traçados simplificados, inspirados nos mapas oficiais, e não estão em escala.</p>
+  </section>
+
+  <footer class="footer">
+    Feito com JavaScript puro e Canvas 2D · sem bibliotecas
+  </footer>
+
+  <script src="js/track.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/genetic.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
